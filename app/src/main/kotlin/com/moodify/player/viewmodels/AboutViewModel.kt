@@ -449,7 +449,7 @@ class AboutViewModel
                             id = "discord",
                             iconResId = R.drawable.discord,
                             labelResId = R.string.discord,
-                            url = "https://github.com/Novencry/Moodify-Music-Streaming-plaform-Android",
+                            url = "https://discord.gg/9gvnK8JcYq",
                         ),
                         AboutLinkUiModel(
                             id = "privacy_policy",
