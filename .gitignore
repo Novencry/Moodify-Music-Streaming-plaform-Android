@@ -122,3 +122,7 @@ core.*
 app/keystore/
 *.keystore
 *.jks
+
+# Together relay server node deps / wrangler state
+server/together-worker/node_modules/
+server/together-worker/.wrangler/

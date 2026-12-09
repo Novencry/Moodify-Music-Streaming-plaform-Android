@@ -1,5 +1,5 @@
 /*
- * Moodify Android (2026) - based on ArchiveTune
+ * Moodify Android (2026)
  * © Rukamori — github.com/rukamori
  * GPL-3.0 License | Contributors: see git history
  * Do not remove or alter this notice. - Per GPL-3.0 Section 4 & Section 5
@@ -916,6 +916,7 @@ class MusicService :
     private var togetherAuthorityParticipantId: String? = null
     private var togetherLastAppliedQueueHash: String? = null
     private var togetherIsOnlineSession: Boolean = false
+    private var togetherPresenceCode: String? = null
 
     @Volatile
     private var togetherApplyingRemote: Boolean = false
@@ -1239,6 +1240,7 @@ class MusicService :
 
     override fun onCreate() {
         super.onCreate()
+        com.moodify.player.utils.AndroidDiagnostics.start(applicationContext)
         equalizerPlaybackController.attach(this)
         ensureScopesActive()
 
@@ -1661,6 +1663,10 @@ class MusicService :
             } else if (crossfadeEnabled && crossfadeDurationMs > 0L) {
                 scheduleCrossfade()
             }
+        }
+
+        togetherSessionState.collectLatest(scope) {
+            syncTogetherDiscordPresence()
         }
 
         dataStore.data
@@ -5057,6 +5063,7 @@ class MusicService :
             }
 
             togetherOnlineHost = onlineHost
+            togetherPresenceCode = created.code
             scheduleTogetherHostInactivityTimeout(created.sessionId) {
                 api.endSession(
                     sessionId = created.sessionId,
@@ -5418,6 +5425,7 @@ class MusicService :
                         return@launch
                     }
 
+            togetherPresenceCode = trimmedCode
             val client =
                 com.moodify.player.together.TogetherClient(
                     ioScope,
@@ -6273,6 +6281,37 @@ class MusicService :
             }
     }
 
+    private fun syncTogetherDiscordPresence() {
+        val code = togetherPresenceCode
+        val state = togetherSessionState.value
+        val sessionId =
+            when (state) {
+                is com.moodify.player.together.TogetherSessionState.HostingOnline ->
+                    state.sessionId
+                is com.moodify.player.together.TogetherSessionState.Joined ->
+                    if (togetherIsOnlineSession) state.sessionId else null
+                else -> null
+            }
+        if (code.isNullOrBlank() || sessionId == null) {
+            com.moodify.player.utils.DiscordRPC.setTogetherPresence(null, null, 0)
+            return
+        }
+        val roomState =
+            when (state) {
+                is com.moodify.player.together.TogetherSessionState.HostingOnline ->
+                    state.roomState
+                is com.moodify.player.together.TogetherSessionState.Joined ->
+                    state.roomState
+                else -> null
+            }
+        val size = roomState?.participants?.size?.coerceAtLeast(1) ?: 1
+        com.moodify.player.utils.DiscordRPC.setTogetherPresence(
+            "moodify-together:$code",
+            sessionId,
+            size,
+        )
+    }
+
     private suspend fun stopTogetherInternal() {
         cancelTogetherHostInactivityTimeout()
         togetherHostInactivityEndSession = null
@@ -6295,6 +6334,8 @@ class MusicService :
         togetherParticipantNames.clear()
         togetherLastAppliedQueueHash = null
         togetherIsOnlineSession = false
+        togetherPresenceCode = null
+        com.moodify.player.utils.DiscordRPC.setTogetherPresence(null, null, 0)
         togetherApplyingRemote = false
         togetherSuppressEchoUntilElapsedMs = 0L
         togetherLastAppliedRoomStateSentAtElapsedMs = 0L

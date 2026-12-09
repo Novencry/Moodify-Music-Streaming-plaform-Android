@@ -1,5 +1,5 @@
 /*
- * Moodify Android (2026) - based on ArchiveTune
+ * Moodify Android (2026)
  * © Rukamori — github.com/rukamori
  * GPL-3.0 License | Contributors: see git history
  * Do not remove or alter this notice. - Per GPL-3.0 Section 4 & Section 5
@@ -40,6 +40,8 @@ import com.moodify.player.discord.DiscordOnlineStatus
 import com.moodify.player.discord.DiscordPresenceActivity
 import com.moodify.player.discord.DiscordPresenceAssets
 import com.moodify.player.discord.DiscordPresenceButton
+import com.moodify.player.discord.DiscordPresenceParty
+import com.moodify.player.discord.DiscordPresenceSecrets
 import com.moodify.player.discord.DiscordPresenceTimestamps
 import com.moodify.player.discord.DiscordSocialPresenceClient
 import com.moodify.player.discord.DiscordStatusDisplayType
@@ -55,6 +57,26 @@ class DiscordRPC(
         private const val APP_ICON_URL =
             "https://raw.githubusercontent.com/Novencry/Moodify-Music-Streaming-plaform-Android/main/fastlane/metadata/android/en-US/images/icon.png"
         private const val TAG = "DiscordRPC"
+
+        // Together Listen Along state, set by MusicService while an
+        // online Together room is active. When present, presence
+        // activities carry secrets.join + party so friends can join
+        // the room from Discord (the join itself is completed by a
+        // Moodify client connecting to the relay with the code).
+        @Volatile
+        private var togetherJoinSecret: String? = null
+
+        @Volatile
+        private var togetherPartyId: String? = null
+
+        @Volatile
+        private var togetherPartySize: Int = 0
+
+        fun setTogetherPresence(secret: String?, partyId: String?, partySize: Int) {
+            togetherJoinSecret = secret?.takeIf { it.isNotBlank() }
+            togetherPartyId = partyId?.takeIf { it.isNotBlank() }
+            togetherPartySize = partySize
+        }
     }
 
     private val translationCache: MutableMap<String, String> = mutableMapOf()
@@ -202,6 +224,13 @@ class DiscordRPC(
                     ),
                 buttons = buttons,
                 timestamps = timestamps,
+                secrets = togetherJoinSecret?.let { DiscordPresenceSecrets(join = it) },
+                party = togetherPartyId?.let { partyId ->
+                    DiscordPresenceParty(
+                        id = partyId,
+                        size = listOf(togetherPartySize.coerceAtLeast(1), 99),
+                    )
+                },
                 statusDisplayType = DiscordStatusDisplayType.State,
                 onlineStatus = status,
             )

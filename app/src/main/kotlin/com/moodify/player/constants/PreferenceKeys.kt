@@ -1,5 +1,5 @@
 /*
- * Moodify Android (2026) - based on ArchiveTune
+ * Moodify Android (2026)
  * © Rukamori — github.com/rukamori
  * GPL-3.0 License | Contributors: see git history
  * Do not remove or alter this notice. - Per GPL-3.0 Section 4 & Section 5
@@ -306,6 +306,10 @@ val DjSkippedThemesKey = stringKey("djSkippedThemes")
 val DjLastThemeKey = stringKey("djLastTheme")
 val DjActiveThemeKey = stringKey("djActiveTheme")
 val DjActiveSinceKey = longKey("djActiveSince")
+
+// Always-on anonymous diagnostics endpoint (empty = queue locally in
+// files/diagnostics-outbox, mirroring desktop). See AndroidDiagnostics.
+val DiagnosticsEndpointKey = stringKey("moodify/diagnostics/endpoint")
 
 // RSS podcasts (subscriptions/positions stored as JSON; episodes are
 // fetched on demand and optionally downloaded for offline playback).

@@ -6,8 +6,8 @@ podcasts, mixes and an FFmpeg DSP chain on desktop). This repository
 is the phone/tablet/Android Auto counterpart of the desktop app in
 <https://github.com/Novencry/Moodify-Music-Streaming-plaform>.
 
-**Base:** [ArchiveTune](https://github.com/rukamori/ArchiveTune) by
-Rukamori (itself built on Metrolist) — a Kotlin / Jetpack Compose /
+**Base:** an upstream GPL-3.0 player (itself built on Metrolist;
+full legal credits in [NOTICE.md](NOTICE.md)) — a Kotlin / Jetpack Compose /
 Media3 YouTube Music client with local-file playback, downloads,
 synced lyrics, loudnorm/EQ/spatial audio, statistics, backup/restore
 and Discord Rich Presence. Moodify Android adopts that codebase
@@ -27,12 +27,12 @@ Same visual language as the desktop app, applied as defaults
   styles, like the desktop's glass panels and floating player pill.
 - **Player background:** `BLUR_GRADIENT` by default — blurred
   artwork with a darkening gradient, the desktop Now Playing feel.
-- **Identity:** app name, launcher icon (white beamed note on
-  `#FA2D48`), Discord Rich Presence app + texts (`Listening to
-  Moodify`), in-app updater (this repository's Releases), and
-  package `com.moodify.player`. No ArchiveTune branding remains in
-  the UI; upstream is credited in source headers, NOTICE.md and
-  below, as the GPL requires.
+- **Identity:** app name, launcher icon (the PC app's gold waveform
+  icon), Discord Rich Presence app + texts (`Listening to Moodify`)
+  with Listen Along join secrets while a Together room is active,
+  in-app updater (this repository's Releases), and package
+  `com.moodify.player`. No upstream branding remains in the UI or
+  docs; legal credits are kept in NOTICE.md, as the GPL requires.
 
 ## Features (inherited base + Moodify defaults)
 
@@ -113,11 +113,10 @@ repository's Releases. See [PRIVACY.md](PRIVACY.md).
 
 ## License & attribution
 
-GPL-3.0 (see [LICENSE](LICENSE)). Based on
-[ArchiveTune](https://github.com/rukamori/ArchiveTune)
+GPL-3.0 (see [LICENSE](LICENSE)). Based on an upstream GPL-3.0
+player
 (© Rukamori and contributors), which is based on
 [Metrolist](https://github.com/mostafaalagamy/Metrolist) — full
-credits in [NOTICE.md](NOTICE.md). The ArchiveTune name/logo/icon
-are not used; this is an independent Moodify client, not affiliated
-with Google, YouTube, or the ArchiveTune project. Please support
+credits in [NOTICE.md](NOTICE.md). This is an independent Moodify
+client, not affiliated with Google or YouTube. Please support
 artists through official channels when you can.

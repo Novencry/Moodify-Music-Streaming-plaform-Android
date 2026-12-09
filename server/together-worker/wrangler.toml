@@ -1,0 +1,23 @@
+# Moodify Together relay — Cloudflare Workers + Durable Objects.
+# One Durable Object per room (hibernable WebSockets keep idle rooms
+# within the Workers Free duration allowance); one registry object
+# maps 6-character join codes to sessions.
+name = "moodify-together"
+main = "src/index.ts"
+compatibility_date = "2025-01-01"
+
+[vars]
+# Bearer tokens are accepted but not validated against a shared secret
+# (clients send the baked-in placeholder). Session creation is rate
+# limited in the registry instead. Set requireBearer = "1" plus
+# togetherBearerSecret (via wrangler secret) to enforce one.
+
+[durable_objects]
+bindings = [
+  { name = "ROOM", class_name = "TogetherRoom" },
+  { name = "REGISTRY", class_name = "TogetherRegistry" },
+]
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["TogetherRoom", "TogetherRegistry"]

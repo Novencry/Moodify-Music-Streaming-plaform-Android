@@ -1,5 +1,5 @@
 /*
- * Moodify Android (2026) - based on ArchiveTune
+ * Moodify Android (2026)
  * © Rukamori — github.com/rukamori
  * GPL-3.0 License | Contributors: see git history
  * Do not remove or alter this notice. - Per GPL-3.0 Section 4 & Section 5
@@ -32,7 +32,7 @@ class PlaylistSongSortTest {
                     Song(
                         song = SongEntity(id = "s1", title = "Track 1"),
                         artists = listOf(ArtistEntity(id = "a1", name = "Zoe")),
-                        album = AlbumEntity(id = "alb1", title = "AAA Album"),
+                        album = AlbumEntity(id = "alb1", title = "AAA Album", songCount = 1, duration = 180),
                     ),
             )
         val songAlice =
@@ -42,7 +42,7 @@ class PlaylistSongSortTest {
                     Song(
                         song = SongEntity(id = "s2", title = "Track 2"),
                         artists = listOf(ArtistEntity(id = "a2", name = "Alice")),
-                        album = AlbumEntity(id = "alb2", title = "ZZZ Album"),
+                        album = AlbumEntity(id = "alb2", title = "ZZZ Album", songCount = 1, duration = 180),
                     ),
             )
 

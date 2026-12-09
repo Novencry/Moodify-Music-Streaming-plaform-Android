@@ -1,0 +1,17 @@
+{
+  "name": "moodify-together",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Moodify Together relay server (Cloudflare Workers + Durable Objects). Implements the Moodify Together online protocol so Android and desktop clients can host/join shared listening rooms.",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "tail": "wrangler tail"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20260101.0",
+    "typescript": "^5.9.0",
+    "wrangler": "^4.0.0"
+  }
+}

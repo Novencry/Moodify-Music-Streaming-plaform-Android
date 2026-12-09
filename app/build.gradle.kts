@@ -86,10 +86,14 @@ android {
         buildConfigField("String", "LASTFM_API_KEY", "\"$lastfmApiKey\"")
         buildConfigField("String", "LASTFM_SECRET", "\"$lastfmSecret\"")
 
+        // Placeholder token for the Moodify Together relay (the
+        // worker accepts any non-blank bearer and rate-limits
+        // creates); override via local.properties/env for a private
+        // deployment, ideally with TOGETHER_BEARER_SECRET set there.
         val togetherBearerToken =
             localProperties.getProperty("TOGETHER_BEARER_TOKEN")
                 ?: System.getenv("TOGETHER_BEARER_TOKEN")
-                ?: ""
+                ?: "moodify-together"
         buildConfigField("String", "TOGETHER_BEARER_TOKEN", "\"$togetherBearerToken\"")
 
         buildConfigField("String", "DATA_SERVER_URL", dataServerUrl.asBuildConfigString())

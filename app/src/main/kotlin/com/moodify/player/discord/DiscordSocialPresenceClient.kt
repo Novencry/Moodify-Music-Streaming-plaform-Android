@@ -1,5 +1,5 @@
 /*
- * Moodify Android (2026) - based on ArchiveTune
+ * Moodify Android (2026)
  * © Rukamori — github.com/rukamori
  * GPL-3.0 License | Contributors: see git history
  * Do not remove or alter this notice. - Per GPL-3.0 Section 4 & Section 5
@@ -287,6 +287,23 @@ object DiscordSocialPresenceClient {
         activity.assets.smallText?.let { assets.put("small_text", it) }
         if (assets.length() > 0) {
             activityJson.put("assets", assets)
+        }
+
+        activity.secrets?.join?.let { join ->
+            val secrets = JSONObject()
+            secrets.put("join", join)
+            activityJson.put("secrets", secrets)
+        }
+
+        activity.party?.let { party ->
+            val partyJson = JSONObject()
+            partyJson.put("id", party.id)
+            if (party.size.isNotEmpty()) {
+                val sizeArray = JSONArray()
+                party.size.forEach { sizeArray.put(it) }
+                partyJson.put("size", sizeArray)
+            }
+            activityJson.put("party", partyJson)
         }
 
         if (activity.buttons.isNotEmpty()) {

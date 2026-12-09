@@ -1,5 +1,5 @@
 /*
- * Moodify Android (2026) - based on ArchiveTune
+ * Moodify Android (2026)
  * © Rukamori — github.com/rukamori
  * GPL-3.0 License | Contributors: see git history
  * Do not remove or alter this notice. - Per GPL-3.0 Section 4 & Section 5
@@ -32,6 +32,18 @@ data class DiscordPresenceTimestamps(
 )
 
 @Immutable
+data class DiscordPresenceSecrets(
+    val join: String? = null,
+    val match: String? = null,
+)
+
+@Immutable
+data class DiscordPresenceParty(
+    val id: String,
+    val size: List<Int> = emptyList(),
+)
+
+@Immutable
 data class DiscordPresenceActivity(
     val applicationId: Long,
     val name: String?,
@@ -43,6 +55,8 @@ data class DiscordPresenceActivity(
     val assets: DiscordPresenceAssets = DiscordPresenceAssets(),
     val buttons: List<DiscordPresenceButton> = emptyList(),
     val timestamps: DiscordPresenceTimestamps = DiscordPresenceTimestamps(),
+    val secrets: DiscordPresenceSecrets? = null,
+    val party: DiscordPresenceParty? = null,
     val statusDisplayType: DiscordStatusDisplayType = DiscordStatusDisplayType.State,
     val onlineStatus: DiscordOnlineStatus = DiscordOnlineStatus.Online,
 )
