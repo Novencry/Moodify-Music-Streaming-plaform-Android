@@ -1518,4 +1518,30 @@
         <item quantity="other">%d songs couldn\'t be imported</item>
     </plurals>
     <string name="import_result_failed_items">Couldn\'t import</string>
+    <string name="deezer_title">Deezer</string>
+    <string name="deezer_search_hint">Search Deezer tracks, albums, artists</string>
+    <string name="deezer_tab_tracks">Tracks</string>
+    <string name="deezer_tab_albums">Albums</string>
+    <string name="deezer_tab_artists">Artists</string>
+    <string name="deezer_chart_title">Deezer chart</string>
+    <string name="deezer_no_results">No Deezer results</string>
+    <string name="deezer_play_all">Play all</string>
+    <string name="deezer_resolving">Finding these tracks on YouTube…</string>
+    <string name="rss_podcasts_title">RSS Podcasts</string>
+    <string name="rss_podcast_add_hint">Paste an RSS feed URL</string>
+    <string name="rss_podcast_add">Add</string>
+    <string name="rss_no_subscriptions">No RSS subscriptions yet. Add a podcast feed URL above.</string>
+    <string name="rss_no_episodes">No playable episodes in this feed.</string>
+    <string name="rss_download">Download</string>
+    <string name="rss_open">Open RSS podcasts</string>
+    <string name="dj_session">DJ Session</string>
+    <string name="dj_session_subtitle">Themed set with a spoken intro</string>
+    <string name="moodify_settings">Moodify</string>
+    <string name="moodify_settings_desc">DJ session, RSS podcasts &amp; Deezer</string>
+    <string name="moodify_dj_tts">Speak DJ intros</string>
+    <string name="moodify_dj_tts_desc">Read the DJ intro aloud with text-to-speech</string>
+    <string name="moodify_podcast_auto_download">Auto-download latest episode</string>
+    <string name="moodify_podcast_auto_download_desc">Download the newest episode when a feed updates</string>
+    <string name="moodify_ai_hint">DJ intros are written by the AI provider configured in Settings → AI integration (Groq works via a Custom endpoint: https://api.groq.com/openai/v1 with model openai/gpt-oss-120b). Without a provider, Moodify writes them locally from your listening stats.</string>
+    <string name="moodify_clear_dj_history">Reset DJ theme history</string>
 </resources>

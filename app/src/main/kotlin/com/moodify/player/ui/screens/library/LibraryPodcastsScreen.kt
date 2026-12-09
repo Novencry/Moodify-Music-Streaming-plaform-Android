@@ -10,9 +10,11 @@
 package com.moodify.player.ui.screens.library
 
 import android.net.Uri
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -158,6 +160,7 @@ fun LibraryPodcastsScreen(
                 onPodcastClick = onPodcastClick,
                 onPodcastPlay = onPodcastPlay,
                 onPodcastMenu = onPodcastMenu,
+                onOpenRss = { navController.navigate("rss_podcasts") },
             )
         }
         SnackbarHost(
@@ -179,6 +182,7 @@ private fun LibraryPodcastsContent(
     onPodcastClick: (String) -> Unit,
     onPodcastPlay: (String) -> Unit,
     onPodcastMenu: (PodcastLibraryItemUiModel, Boolean) -> Unit,
+    onOpenRss: () -> Unit,
 ) {
     LazyColumn(
         contentPadding =
@@ -191,6 +195,25 @@ private fun LibraryPodcastsContent(
         verticalArrangement = Arrangement.spacedBy(10.dp),
         modifier = Modifier.fillMaxSize(),
     ) {
+        item(key = "rss_podcasts_entry", contentType = "rss_podcasts_entry") {
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .clickable { onOpenRss() }
+                    .padding(vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.mic),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+                Text(
+                    text = stringResource(R.string.rss_open),
+                    modifier = Modifier.padding(start = 12.dp),
+                )
+            }
+        }
         when (state) {
             PodcastLibraryScreenState.Loading -> {
                 item(key = "podcasts_loading", contentType = "library_loading") {

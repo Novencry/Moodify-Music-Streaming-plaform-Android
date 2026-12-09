@@ -150,6 +150,15 @@ fun buildSettingsContent(
             accentColor = MaterialTheme.colorScheme.secondary,
             onClick = { navController.navigate("settings/ai_integration") },
         )
+    val moodify =
+        SettingsItem(
+            key = "moodify",
+            icon = painterResource(R.drawable.music_note),
+            title = stringResource(R.string.moodify_settings),
+            subtitle = stringResource(R.string.moodify_settings_desc),
+            accentColor = MaterialTheme.colorScheme.primary,
+            onClick = { navController.navigate("settings/moodify") },
+        )
     val internet =
         SettingsItem(
             key = "internet",
@@ -297,7 +306,7 @@ fun buildSettingsContent(
                 SettingsGroup(
                     key = "integration",
                     title = stringResource(R.string.integration),
-                    items = listOf(androidAuto, integration, modules, aiIntegration, internet),
+                    items = listOf(androidAuto, integration, modules, aiIntegration, moodify, internet),
                 ),
             )
             add(

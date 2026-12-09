@@ -299,6 +299,20 @@ val AiCustomModelKey = stringKey("ai_custom_model")
 val AiCustomPromptKey = stringKey("ai_custom_prompt")
 val AiRequestParametersKey = stringKey("ai_request_parameters")
 
+// Moodify DJ session (sets rotate like desktop; AI intros reuse the
+// provider configured above — Groq works via a CUSTOM endpoint).
+val DjTtsEnabledKey = booleanKey("djTtsEnabled")
+val DjSkippedThemesKey = stringKey("djSkippedThemes")
+val DjLastThemeKey = stringKey("djLastTheme")
+val DjActiveThemeKey = stringKey("djActiveTheme")
+val DjActiveSinceKey = longKey("djActiveSince")
+
+// RSS podcasts (subscriptions/positions stored as JSON; episodes are
+// fetched on demand and optionally downloaded for offline playback).
+val PodcastAutoDownloadKey = booleanKey("podcastAutoDownload")
+val RssPodcastsKey = stringKey("rssPodcasts")
+val PodcastPositionsKey = stringKey("podcastPositions")
+
 enum class AiProvider {
     CHATGPT,
     GEMINI,

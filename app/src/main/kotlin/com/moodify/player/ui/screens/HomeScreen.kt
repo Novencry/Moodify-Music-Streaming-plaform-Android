@@ -64,6 +64,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import kotlinx.coroutines.CoroutineScope
 import com.moodify.player.LocalPlayerAwareWindowInsets
 import com.moodify.player.LocalPlayerConnection
+import com.moodify.player.moodify.MoodifyHomeActions
 import com.moodify.player.R
 import com.moodify.player.constants.QuickPicks
 import com.moodify.player.home.HomeAction
@@ -367,6 +368,17 @@ private fun HomeContent(
                             .fillMaxWidth()
                             .align(Alignment.TopCenter),
                 ) {
+                    item(
+                        key = "home_moodify_actions",
+                        contentType = "moodify_actions",
+                    ) {
+                        MoodifyHomeActions(
+                            navController = navController,
+                            playerConnection = playerConnection,
+                            modifier = Modifier.animateItem(),
+                        )
+                    }
+
                     if (uiState.showCategoryChips) {
                         item(
                             key = "home_category_chips",

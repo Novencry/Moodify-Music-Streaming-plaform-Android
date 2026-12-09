@@ -485,6 +485,15 @@ fun NavGraphBuilder.navigationBuilder(
     composable("settings/ai_integration") {
         AiIntegrationSettings(navController)
     }
+    composable("settings/moodify") {
+        com.moodify.player.moodify.MoodifySettingsScreen(navController)
+    }
+    composable("deezer") {
+        com.moodify.player.deezer.DeezerScreen(navController)
+    }
+    composable("rss_podcasts") {
+        com.moodify.player.rsspodcast.RssPodcastScreen(navController)
+    }
     composable("settings/music_together") {
         MusicTogetherScreen(navController)
     }

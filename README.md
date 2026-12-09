@@ -52,13 +52,28 @@ Same visual language as the desktop app, applied as defaults
 - `.arch` module packages (JS providers) — see [MODULES.md](MODULES.md).
 - Together listening sessions (server list in `KoiverseServer.txt`).
 
-Desktop features that are **not** in this base yet: Jamendo/Deezer/
-iTunes-preview catalogs, RSS podcasts as a first-class library
-(YouTube podcasts work through the base), DJ sessions/prompt mixes,
-Exportable Wrapped card, and the desktop's yt-dlp cache model
-(Android resolves streams directly and caches/downloads like the
-base player). The desktop remains the full-featured client; this
-app covers the core listening library on Android.
+Moodify additions on top of the base (Home screen actions):
+
+- **DJ Session** — themed sets (On repeat, Throwbacks, artist deep
+  dives, New discoveries, Liked rewind, time-of-day vibe) built from
+  your on-device stats, opened by a spoken intro (Android TTS).
+  Intros are written by the AI provider configured in
+  Settings → AI integration when one is set up (Groq works via a
+  Custom endpoint: `https://api.groq.com/openai/v1`, model
+  `openai/gpt-oss-120b`); otherwise local templates are used.
+  Press DJ again for the next set — themes skipped three times
+  drop out of the rotation.
+- **Deezer catalog** — chart/search tracks, albums and artists via
+  the public Deezer API; tracks resolve to full-length YouTube
+  Music streams (Deezer preview as fallback).
+- **RSS Podcasts** — subscribe by feed URL (Library → Podcasts →
+  Open RSS podcasts), episode lists, per-episode downloads and
+  resume positions, optional auto-download of the latest episode.
+
+Still desktop-only for now: Jamendo/iTunes-preview catalogs,
+prompt-to-playlist AI, exportable Wrapped card, and the desktop's
+yt-dlp cache model (Android resolves streams directly and
+caches/downloads like the base player).
 
 ## Building
 
