@@ -1,0 +1,43 @@
+/*
+ * Moodify Android (2026) - based on ArchiveTune
+ * © Rukamori — github.com/rukamori
+ * GPL-3.0 License | Contributors: see git history
+ * Do not remove or alter this notice. - Per GPL-3.0 Section 4 & Section 5
+ */
+
+package com.moodify.player.viewmodels
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.launch
+import com.moodify.player.gatekeeper.GatekeeperResult
+import com.moodify.player.gatekeeper.RunGatekeeperCheckUseCase
+import javax.inject.Inject
+
+@HiltViewModel
+class GatekeeperViewModel
+    @Inject
+    constructor(
+        runGatekeeperCheckUseCase: RunGatekeeperCheckUseCase,
+    ) : ViewModel() {
+        private val blockedMessageChannel = Channel<String>(capacity = 1)
+        val blockedMessages: Flow<String> = blockedMessageChannel.receiveAsFlow()
+
+        init {
+            viewModelScope.launch {
+                when (val result = runGatekeeperCheckUseCase()) {
+                    GatekeeperResult.Allowed,
+                    GatekeeperResult.Unavailable -> Unit
+                    is GatekeeperResult.Blocked -> blockedMessageChannel.send(result.message)
+                }
+            }
+        }
+
+        override fun onCleared() {
+            blockedMessageChannel.close()
+        }
+    }
