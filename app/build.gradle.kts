@@ -69,8 +69,8 @@ android {
     applicationId = "com.moodify.player"
         minSdk = 26
         targetSdk = 37
-        versionCode = 30408
-        versionName = "3.4.8"
+        versionCode = 30409
+        versionName = "3.4.9"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true

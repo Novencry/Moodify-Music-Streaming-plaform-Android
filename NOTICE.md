@@ -26,7 +26,7 @@ file headers are preserved.
 - Moodify UI-style defaults: dark mode on, dynamic artwork color
   with `#FA2D48` default accent, `BLUR_GRADIENT` player background,
   glass mini-player/navigation-bar backgrounds.
-- Version aligned with the desktop release line (`3.4.8`).
+- Version aligned with the desktop release line (`3.4.9`).
 
 ArchiveTune™ name, logo and official branding are trademarks of
 their respective owners and are not used in this project. This is
