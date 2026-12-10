@@ -9,6 +9,7 @@ package com.moodify.player.moodify
 
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -77,10 +78,16 @@ fun MoodifyHomeActions(
         }
     }
 
-    Row(
+    // Two rows: five weighted buttons in one row starve each label
+    // (text wraps per-character at phone widths/font scales).
+    Column(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 6.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -125,6 +132,12 @@ fun MoodifyHomeActions(
             Spacer(Modifier.width(8.dp))
             Text(stringResource(R.string.catalog_title), color = MaterialTheme.colorScheme.onSurface)
         }
+    }
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         FilledTonalButton(
             onClick = { navController.navigate("rss_podcasts") },
             modifier = Modifier.weight(1f),
@@ -149,6 +162,7 @@ fun MoodifyHomeActions(
             Spacer(Modifier.width(8.dp))
             Text(stringResource(R.string.prompt_playlist_title), color = MaterialTheme.colorScheme.onSurface)
         }
+    }
     }
 
     if (showPrompt) {
