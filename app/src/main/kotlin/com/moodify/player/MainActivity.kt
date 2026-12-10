@@ -389,6 +389,7 @@ class MainActivity : ComponentActivity() {
     private var aodModeLaunchRequestCount by mutableIntStateOf(0)
     private var isAodScreenOffReceiverRegistered = false
     private var pendingTogetherJoinLink: String? = null
+    private var pendingTogetherOnlineCode: String? = null
     private var pendingBackupRestoreUri by mutableStateOf<Uri?>(null)
     private var appLocaleInitialized by mutableStateOf(false)
 
@@ -423,6 +424,7 @@ class MainActivity : ComponentActivity() {
                     playPendingVoiceSearchIfReady()
                     openPendingAodModeIfReady()
                     joinPendingTogetherIfReady()
+                    joinPendingTogetherOnlineIfReady()
                 }
             }
 
@@ -517,6 +519,33 @@ class MainActivity : ComponentActivity() {
                 connection.service.joinTogether(pending, displayName)
             }
         }
+    }
+
+    private fun joinPendingTogetherOnlineIfReady() {
+        val code = pendingTogetherOnlineCode ?: return
+        val connection = playerConnection ?: return
+        pendingTogetherOnlineCode = null
+        lifecycleScope.launch(Dispatchers.IO) {
+            val displayName =
+                runCatching { dataStore.data.first()[com.moodify.player.constants.TogetherDisplayNameKey] }
+                    .getOrNull()
+                    ?.trim()
+                    .orEmpty()
+                    .ifBlank { Build.MODEL ?: getString(R.string.app_name) }
+            withContext(Dispatchers.Main) {
+                connection.service.joinTogetherOnline(code, displayName)
+            }
+        }
+    }
+
+    private fun togetherOnlineCodeFrom(uri: android.net.Uri, authority: String?): String? {
+        val raw =
+            when (authority) {
+                "together" -> uri.getQueryParameter("code")
+                "join" -> uri.getQueryParameter("secret")?.removePrefix("moodify-together:")
+                else -> null
+            } ?: return null
+        return raw.trim().uppercase().takeIf { Regex("[A-Z0-9]{6}").matches(it) }
     }
 
     private fun hasRestorablePlayback(connection: PlayerConnection): Boolean =
@@ -2922,10 +2951,19 @@ class MainActivity : ComponentActivity() {
         val coroutineScope = lifecycleScope
 
         val authority = uri.authority?.lowercase()
-        if (uri.scheme.equals("moodify", ignoreCase = true) && authority == "together") {
-            pendingTogetherJoinLink = uri.toString()
-            startMusicServiceSafely()
-            joinPendingTogetherIfReady()
+        if (uri.scheme.equals("moodify", ignoreCase = true) &&
+            (authority == "together" || authority == "join")
+        ) {
+            val onlineCode = togetherOnlineCodeFrom(uri, authority)
+            if (onlineCode != null) {
+                pendingTogetherOnlineCode = onlineCode
+                startMusicServiceSafely()
+                joinPendingTogetherOnlineIfReady()
+            } else if (authority == "together") {
+                pendingTogetherJoinLink = uri.toString()
+                startMusicServiceSafely()
+                joinPendingTogetherIfReady()
+            }
             return
         }
 

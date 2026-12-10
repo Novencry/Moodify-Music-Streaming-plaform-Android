@@ -365,6 +365,22 @@ class DiscordRPC(
                 ?: "https://github.com/Novencry/Moodify-Music-Streaming-plaform-Android"
 
         return buildList {
+            // Listen Along first while a Together room is active: the
+            // button opens the relay's /join page, which deep-links
+            // into the app (or shows the code to type manually).
+            togetherJoinSecret
+                ?.removePrefix("moodify-together:")
+                ?.trim()
+                ?.takeIf { it.isNotBlank() }
+                ?.let { code ->
+                    add(
+                        DiscordPresenceButton(
+                            "Listen Along".toButtonLabel(),
+                            "https://moodify-together.denzellrosales.workers.dev/join?code=$code",
+                        ),
+                    )
+                }
+
             if (button1Enabled) {
                 val url = resolveUrl(button1UrlSource, song, button1CustomUrl)
                 if (button1Label.isNotBlank() && !url.isNullOrBlank()) {

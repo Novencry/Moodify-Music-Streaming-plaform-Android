@@ -78,6 +78,49 @@ export default {
             return json({ ok: true, service: "moodify-together" });
         }
 
+        // Listen Along landing page: Discord presence buttons (and
+        // browsers generally) land here; the page deep-links into the
+        // Moodify app at moodify://together?code=XXXXXX and falls back
+        // to showing the code. With assetlinks.json verified below,
+        // Android App Links opens the app directly from this URL.
+        if (request.method === "GET" && path === "/join") {
+            const raw = (url.searchParams.get("code") ?? "").trim().toUpperCase();
+            if (!/^[A-Z0-9]{6}$/.test(raw)) {
+                return new Response("Invalid or missing join code.", { status: 400 });
+            }
+            const deepLink = `moodify://together?code=${raw}`;
+            const html = `<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Join Moodify Together room ${raw}</title></head>
+<body style="font-family:system-ui,sans-serif;background:#0b0b0e;color:#f2f2f5;display:flex;min-height:100vh;margin:0;align-items:center;justify-content:center">
+<main style="max-width:480px;padding:24px;text-align:center">
+<h1>Join Moodify Together room</h1>
+<p>Room code <strong>${raw}</strong></p>
+<p><a id="join" href="${deepLink}" style="display:inline-block;background:#fa2d48;color:#fff;padding:14px 28px;border-radius:999px;text-decoration:none;font-weight:600">Open Moodify and join</a></p>
+<p style="color:#b9b9c4">If nothing happens, open Moodify and enter code <strong>${raw}</strong> under Together.</p>
+<script>setTimeout(function(){window.location.href=${JSON.stringify(deepLink)};},400);</script>
+</main></body></html>`;
+            return new Response(html, {
+                headers: { "content-type": "text/html; charset=utf-8" },
+            });
+        }
+
+        if (request.method === "GET" && path === "/.well-known/assetlinks.json") {
+            return json([
+                {
+                    relation: ["delegate_permission/common.handle_all_urls"],
+                    target: {
+                        namespace: "android_app",
+                        package_name: "com.moodify.player",
+                        sha256_cert_fingerprints: [
+                            "EC:D3:AE:21:97:E8:BF:7A:DE:2C:39:44:82:56:0C:E3:84:82:50:CE:38:CC:05:22:D6:24:55:6B:3B:05:BE:EA:DC:FC:51:51",
+                        ],
+                    },
+                },
+            ]);
+        }
+
         const isCreate = request.method === "POST" && path === "/v1/together/sessions";
         const isResolve =
             request.method === "POST" && path === "/v1/together/sessions/resolve";
