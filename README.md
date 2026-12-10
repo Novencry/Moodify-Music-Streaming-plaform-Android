@@ -66,14 +66,28 @@ Moodify additions on top of the base (Home screen actions):
 - **Deezer catalog** — chart/search tracks, albums and artists via
   the public Deezer API; tracks resolve to full-length YouTube
   Music streams (Deezer preview as fallback).
+- **Desktop catalogs** (PC parity, Home → Catalogs) — Jamendo
+  (full direct streams; needs a free client id via
+  `JAMENDO_CLIENT_ID` in `local.properties`), iTunes (keyless,
+  30-second previews) and MusicBrainz (keyless metadata), resolved
+  through the same provider chain as Deezer. Searches are
+  generation-guarded so stale results never overwrite fresh ones.
+- **Verified backups** - new backups carry a SHA-256 `manifest.json`;
+  restore verifies every entry before applying anything (older
+  backups without a manifest still restore as before).
+- **Prompt playlist** (PC parity, Home → Prompt) — describe a vibe
+  ("something for a rainy drive"); the configured AI provider (or a
+  plain YouTube search when none is set up) builds a playable queue.
 - **RSS Podcasts** — subscribe by feed URL (Library → Podcasts →
   Open RSS podcasts), episode lists, per-episode downloads and
   resume positions, optional auto-download of the latest episode.
 
-Still desktop-only for now: Jamendo/iTunes-preview catalogs,
-prompt-to-playlist AI, exportable Wrapped card, and the desktop's
-yt-dlp cache model (Android resolves streams directly and
-caches/downloads like the base player).
+Still desktop-only: the desktop's yt-dlp download-cache model
+(Android resolves streams directly and caches/downloads like the
+base player; its quality tiers now share the desktop's cache-tier
+policy via `CacheTierPolicy`), Smart Playlists/Release Radar, and
+local tag editing. Prompt playlists and the Wrapped poster export
+(Recap share) exist on Android too.
 
 ## Building
 
@@ -98,7 +112,7 @@ plus `STORE_PASSWORD` / `KEYSTORE_PASSWORD` / `KEY_ALIAS` /
 without them release builds are unsigned. Optional
 `local.properties` keys: `LASTFM_API_KEY`, `LASTFM_SECRET`,
 `TOGETHER_BEARER_TOKEN`, `DISCORD_APPLICATION_ID`, `GITHUB_OWNER`,
-`GITHUB_REPO`.
+`GITHUB_REPO`, `JAMENDO_CLIENT_ID` (enables the Jamendo catalog).
 
 The upstream gatekeeper/data-server is disabled in this build
 (`GATEKEEPER_ENABLED=false`, no data-server URL configured).

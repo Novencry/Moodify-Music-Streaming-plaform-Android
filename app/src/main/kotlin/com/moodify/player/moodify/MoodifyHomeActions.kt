@@ -23,6 +23,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -42,8 +45,8 @@ import com.moodify.player.utils.rememberPreference
 
 /**
  * Moodify actions row on Home: DJ session (themed set + spoken/AI
- * intro, press again for the next set), Deezer catalog, and RSS
- * podcasts.
+ * intro, press again for the next set), Deezer catalog, desktop
+ * catalogs, RSS podcasts, and prompt-to-playlist.
  */
 @Composable
 fun MoodifyHomeActions(
@@ -53,6 +56,7 @@ fun MoodifyHomeActions(
     viewModel: DjViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
+    var showPrompt by remember { mutableStateOf(false) }
     val djLoading by viewModel.loading.collectAsStateWithLifecycle()
     val (djTtsEnabled) = rememberPreference(DjTtsEnabledKey, defaultValue = true)
 
@@ -110,6 +114,18 @@ fun MoodifyHomeActions(
             Text(stringResource(R.string.deezer_title), color = MaterialTheme.colorScheme.onSurface)
         }
         FilledTonalButton(
+            onClick = { navController.navigate("catalog") },
+            modifier = Modifier.weight(1f),
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.album),
+                contentDescription = null,
+                modifier = Modifier.size(20.dp),
+            )
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(R.string.catalog_title), color = MaterialTheme.colorScheme.onSurface)
+        }
+        FilledTonalButton(
             onClick = { navController.navigate("rss_podcasts") },
             modifier = Modifier.weight(1f),
         ) {
@@ -121,5 +137,21 @@ fun MoodifyHomeActions(
             Spacer(Modifier.width(8.dp))
             Text(stringResource(R.string.rss_podcasts_title), color = MaterialTheme.colorScheme.onSurface)
         }
+        FilledTonalButton(
+            onClick = { showPrompt = true },
+            modifier = Modifier.weight(1f),
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.music_note),
+                contentDescription = null,
+                modifier = Modifier.size(20.dp),
+            )
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(R.string.prompt_playlist_title), color = MaterialTheme.colorScheme.onSurface)
+        }
+    }
+
+    if (showPrompt) {
+        PromptPlaylistDialog(onDismiss = { showPrompt = false })
     }
 }

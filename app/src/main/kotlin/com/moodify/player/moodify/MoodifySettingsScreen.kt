@@ -131,6 +131,13 @@ fun MoodifySettingsScreen(navController: NavController) {
             }
             Spacer(Modifier.height(8.dp))
             Button(
+                onClick = { navController.navigate("catalog") },
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(stringResource(R.string.catalog_title))
+            }
+            Spacer(Modifier.height(8.dp))
+            Button(
                 onClick = { navController.navigate("rss_podcasts") },
                 modifier = Modifier.fillMaxWidth(),
             ) {

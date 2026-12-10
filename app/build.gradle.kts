@@ -86,6 +86,14 @@ android {
         buildConfigField("String", "LASTFM_API_KEY", "\"$lastfmApiKey\"")
         buildConfigField("String", "LASTFM_SECRET", "\"$lastfmSecret\"")
 
+        // Jamendo catalog (desktop parity): free client id from
+        // local.properties/env; blank disables the Jamendo source.
+        val jamendoClientId =
+            localProperties.getProperty("JAMENDO_CLIENT_ID")
+                ?: System.getenv("JAMENDO_CLIENT_ID")
+                ?: ""
+        buildConfigField("String", "JAMENDO_CLIENT_ID", "\"$jamendoClientId\"")
+
         // Placeholder token for the Moodify Together relay (the
         // worker accepts any non-blank bearer and rate-limits
         // creates); override via local.properties/env for a private

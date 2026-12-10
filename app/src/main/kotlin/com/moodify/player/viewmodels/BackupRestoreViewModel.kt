@@ -44,6 +44,7 @@ import com.moodify.player.MainActivity
 import com.moodify.player.R
 import com.moodify.player.constants.RedownloadOnRestoreKey
 import com.moodify.player.backup.BackupArchiveCategory
+import com.moodify.player.backup.BackupManifest
 import com.moodify.player.backup.BackupArchiveRepository
 import com.moodify.player.backup.BackupOperationCoordinator
 import com.moodify.player.backup.BackupArchiveStep
@@ -600,14 +601,39 @@ class BackupRestoreViewModel
 
                         val entryNames = ArrayList<String>()
                         var hasDb = false
+                        // Verified backups (PC method): hash every entry
+                        // during this pre-pass and check the SHA-256
+                        // manifest before anything is applied. Archives
+                        // without a manifest restore as before.
+                        val actualHashes = HashMap<String, String>()
+                        var manifestBody: String? = null
                         context.applicationContext.contentResolver.openInputStream(uri)?.use { stream ->
                             stream.zipInputStream().use { zip ->
+                                val hashBuffer = ByteArray(64 * 1024)
                                 var entry = zip.nextEntry
                                 while (entry != null) {
                                     entryNames.add(entry.name)
                                     if (entry.name == InternalDatabase.DB_NAME) hasDb = true
+                                    if (entry.name == BackupManifest.FILENAME) {
+                                        manifestBody = zip.readBytes().toString(Charsets.UTF_8)
+                                    } else {
+                                        val hasher = BackupManifest.Hasher()
+                                        while (true) {
+                                            val read = zip.read(hashBuffer)
+                                            if (read <= 0) break
+                                            hasher.update(hashBuffer, 0, read)
+                                        }
+                                        actualHashes[entry.name] = hasher.hex()
+                                    }
                                     entry = zip.nextEntry
                                 }
+                            }
+                        }
+                        manifestBody?.let { body ->
+                            val expected = BackupManifest.parse(body)
+                            val mismatch = expected?.let { BackupManifest.findMismatch(it, actualHashes) }
+                            check(expected != null && mismatch == null) {
+                                context.getString(R.string.restore_invalid_file)
                             }
                         }
                         if (includeLibrary && !hasDb) throw IllegalStateException("Backup missing database")

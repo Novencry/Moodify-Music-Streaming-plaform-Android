@@ -491,6 +491,9 @@ fun NavGraphBuilder.navigationBuilder(
     composable("deezer") {
         com.moodify.player.deezer.DeezerScreen(navController)
     }
+    composable("catalog") {
+        com.moodify.player.catalog.CatalogScreen(navController)
+    }
     composable("rss_podcasts") {
         com.moodify.player.rsspodcast.RssPodcastScreen(navController)
     }

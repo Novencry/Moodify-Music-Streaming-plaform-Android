@@ -19,6 +19,7 @@ import com.moodify.player.constants.PlayerStreamClient
 import com.moodify.player.innertube.NewPipeUtils
 import com.moodify.player.innertube.PlaybackAuthState
 import com.moodify.player.innertube.YouTube
+import com.moodify.player.playback.stream.CacheTierPolicy
 import com.moodify.player.innertube.models.YouTubeClient
 import com.moodify.player.innertube.models.YouTubeClient.Companion.ANDROID_MUSIC
 import com.moodify.player.innertube.models.YouTubeClient.Companion.ANDROID_VR_1_65_10
@@ -1438,11 +1439,15 @@ object YTPlayerUtils {
                 else -> audioQuality
             }
 
+        // PC-method cache tiers (CacheTierPolicy): LOW/HIGH/HIGHEST map
+        // to tiers 1/3/4, whose targets are the long-standing
+        // 70/160/320 kbps — raising the quality setting now flows
+        // through one tested policy instead of local constants.
         val targetBitrateBps =
             when (effectiveQuality) {
-                AudioQuality.LOW -> 70_000
-                AudioQuality.HIGH -> 160_000
-                AudioQuality.HIGHEST -> 320_000
+                AudioQuality.LOW -> CacheTierPolicy.targetBitrateBps(CacheTierPolicy.TIER_LOW)
+                AudioQuality.HIGH -> CacheTierPolicy.targetBitrateBps(CacheTierPolicy.TIER_HIGH)
+                AudioQuality.HIGHEST -> CacheTierPolicy.targetBitrateBps(CacheTierPolicy.TIER_VERY_HIGH)
                 AudioQuality.AUTO -> null
             }
 
