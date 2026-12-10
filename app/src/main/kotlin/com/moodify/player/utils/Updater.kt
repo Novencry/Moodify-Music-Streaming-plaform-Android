@@ -261,10 +261,23 @@ object Updater {
         val assets = item.optJSONArray("assets")
         val asset =
             assets?.let { releaseAssets ->
-                (0 until releaseAssets.length())
-                    .asSequence()
-                    .mapNotNull(releaseAssets::optJSONObject)
-                    .firstOrNull { asset -> asset.optString("name") == expectedArtifactName }
+                val all =
+                    (0 until releaseAssets.length())
+                        .asSequence()
+                        .mapNotNull(releaseAssets::optJSONObject)
+                // Exact Gradle-style name first (app-gms-mobile-<arch>-release.apk);
+                // fall back to endswith -<arch>.apk (e.g. Moodify-Android-<v>-<arch>.apk
+                // used since 3.4.9), then any non-foss .apk. Without the fallbacks a
+                // renamed release asset makes the updater construct a 404 URL
+                // (3.5.0 shipped with friendly names and updates failed to download).
+                all.firstOrNull { asset -> asset.optString("name") == expectedArtifactName }
+                    ?: all.firstOrNull { asset ->
+                        asset.optString("name").endsWith("-${BuildConfig.ARCHITECTURE}.apk")
+                    }
+                    ?: all.firstOrNull { asset ->
+                        val name = asset.optString("name")
+                        name.endsWith(".apk") && !name.contains("foss-", ignoreCase = true)
+                    }
             }
         val assetDownloadUrl = asset?.optString("browser_download_url")?.takeIf { it.isNotBlank() }
         val downloadUrl = item.optString("download_url").takeIf { !item.isNull("download_url") && it.isNotBlank() }
