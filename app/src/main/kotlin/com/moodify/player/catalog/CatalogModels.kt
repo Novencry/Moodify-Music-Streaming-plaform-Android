@@ -28,6 +28,7 @@ enum class CatalogSource(val label: String) {
     JAMENDO("Jamendo"),
     ITUNES("iTunes"),
     MUSICBRAINZ("MusicBrainz"),
+    RADIOBROWSER("Live Radio"),
 }
 
 data class CatalogTrack(
@@ -123,6 +124,42 @@ object CatalogParsers {
      * MusicBrainz recording search: `{recordings:[{id,title,length,releases:[{id,title}],artist-credit:[{name}]}]}`.
      * Metadata-only (no stream); duration `length` is milliseconds.
      */
+    /**
+     * Radio Browser stations payload: a bare array of
+     * `{stationuuid,name,url_resolved,url,country,tags,favicon}`.
+     * Live streams: duration 0, [streamUrl] plays directly (the
+     * resolver treats this source like Jamendo, never a YT search).
+     */
+    fun parseRadioBrowser(body: String): List<CatalogTrack> =
+        runCatching {
+            val stations = json.parseToJsonElement(body).jsonArray
+            stations.mapNotNull { element ->
+                val obj = element.jsonObject
+                val id = obj.str("stationuuid")
+                val title = obj.str("name")
+                val stream =
+                    obj.str("url_resolved").ifBlank { obj.str("url") }
+                if (id.isBlank() || title.isBlank() || !stream.startsWith("http")) {
+                    null
+                } else {
+                    val tags = obj.str("tags")
+                    CatalogTrack(
+                        id = id,
+                        source = CatalogSource.RADIOBROWSER,
+                        title = title,
+                        artist =
+                            obj.str("country").ifBlank {
+                                tags.substringBefore(",").trim()
+                            },
+                        album = tags,
+                        artworkUrl = obj.str("favicon"),
+                        durationSec = 0,
+                        streamUrl = stream,
+                    )
+                }
+            }
+        }.getOrDefault(emptyList())
+
     fun parseMusicBrainz(body: String): List<CatalogTrack> =
         runCatching {
             val recordings = json.parseToJsonElement(body).jsonObject["recordings"]?.jsonArray

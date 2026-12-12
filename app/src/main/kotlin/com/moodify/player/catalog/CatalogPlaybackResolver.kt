@@ -105,7 +105,13 @@ object CatalogPlaybackResolver {
 
     suspend fun resolveToMediaItem(track: CatalogTrack): MediaItem? {
         // Jamendo audio is the full track, not a preview: play directly.
-        if (track.source == CatalogSource.JAMENDO && track.streamUrl.isNotBlank()) {
+        // Live radio stations likewise play their stream as-is — a
+        // YouTube search for a station name would be wrong.
+        if (
+            (track.source == CatalogSource.JAMENDO ||
+                track.source == CatalogSource.RADIOBROWSER) &&
+            track.streamUrl.isNotBlank()
+        ) {
             return directMediaItem(track)
         }
         resolveToMetadata(track)?.let { return it.toMediaItem() }

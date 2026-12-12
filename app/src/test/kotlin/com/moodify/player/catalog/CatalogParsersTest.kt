@@ -74,6 +74,32 @@ class CatalogParsersTest {
     }
 
     @Test
+    fun radioBrowserParsesStationsAndSkipsBroken() {
+        val body =
+            """
+            [
+              {"stationuuid":"uuid-1","name":"Jazz FM","url_resolved":"https://example.test/jazz",
+               "url":"https://example.test/jazz-alt","country":"United Kingdom",
+               "tags":"jazz,smooth","favicon":"https://example.test/jazz.png"},
+              {"stationuuid":"uuid-2","name":"Fallback","url_resolved":"",
+               "url":"http://example.test:8000/live","country":"","tags":"rock"},
+              {"stationuuid":"uuid-3","name":"Dead","url_resolved":"","url":""}
+            ]
+            """.trimIndent()
+        val tracks = CatalogParsers.parseRadioBrowser(body)
+        assertEquals(2, tracks.size)
+        val track = tracks.first()
+        assertEquals(CatalogSource.RADIOBROWSER, track.source)
+        assertEquals("uuid-1", track.id)
+        assertEquals("radiobrowser:uuid-1", track.cacheKey)
+        assertEquals("United Kingdom", track.artist)
+        assertEquals(0, track.durationSec)
+        assertEquals("https://example.test/jazz", track.streamUrl)
+        assertEquals("rock", tracks[1].artist)
+        assertEquals("http://example.test:8000/live", tracks[1].streamUrl)
+    }
+
+    @Test
     fun malformedBodiesYieldEmptyLists() {
         assertTrue(CatalogParsers.parseJamendo("not json").isEmpty())
         assertTrue(CatalogParsers.parseITunes("{}").isEmpty())

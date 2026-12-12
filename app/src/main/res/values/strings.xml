@@ -257,6 +257,8 @@
     <string name="refetch_canvas">Refetch canvas</string>
     <string name="canvas_refetch_failed">Couldn\'t refresh animated canvas</string>
     <string name="share">Share</string>
+    <string name="universal_share">Share universal link (song.link)</string>
+    <string name="enable_lyricsovh">Enable Lyrics.ovh provider (plain lyrics, last resort)</string>
     <string name="delete">Delete</string>
     <string name="hide_playlist">Hide playlist</string>
     <string name="unhide_playlist">Unhide playlist</string>

@@ -83,10 +83,27 @@ object CatalogApis {
         return CatalogParsers.parseMusicBrainz(body)
     }
 
+    /** Keyless Radio Browser station search (direct live stream URLs). */
+    suspend fun searchRadioBrowser(query: String, limit: Int = 30): List<CatalogTrack> {
+        val body =
+            client
+                .get("https://api.radio-browser.info/json/stations/search") {
+                    // radio-browser.info asks clients to identify by name.
+                    header("User-Agent", "Moodify/1.0 (Android)")
+                    parameter("name", query)
+                    parameter("limit", limit.coerceIn(1, 50))
+                    parameter("order", "votes")
+                    parameter("reverse", "true")
+                    parameter("hidebroken", "true")
+                }.bodyAsText()
+        return CatalogParsers.parseRadioBrowser(body)
+    }
+
     suspend fun search(source: CatalogSource, query: String, limit: Int = 30): List<CatalogTrack> =
         when (source) {
             CatalogSource.JAMENDO -> searchJamendo(query, limit)
             CatalogSource.ITUNES -> searchITunes(query, limit)
             CatalogSource.MUSICBRAINZ -> searchMusicBrainz(query, limit)
+            CatalogSource.RADIOBROWSER -> searchRadioBrowser(query, limit)
         }
 }

@@ -68,6 +68,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.ToggleButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
@@ -188,6 +189,7 @@ fun LyricsMenu(
     }
 
     if (showEditDialog) {
+        PauseLyricsBackgroundWhileVisible(lyricsRenderViewModel)
         TextFieldDialog(
             onDismiss = { showEditDialog = false },
             icon = { Icon(painter = painterResource(R.drawable.edit), contentDescription = null) },
@@ -297,6 +299,7 @@ fun LyricsMenu(
     }
 
     if (showSearchDialog) {
+        PauseLyricsBackgroundWhileVisible(lyricsRenderViewModel)
         SearchLyricsInputDialog(
             songTitle = searchMediaMetadata.title,
             songArtists = searchMediaArtists,
@@ -340,6 +343,7 @@ fun LyricsMenu(
     }
 
     if (showSearchResultDialog) {
+        PauseLyricsBackgroundWhileVisible(lyricsRenderViewModel)
         LyricsSearchResultDialog(
             state = lyricsSearchState,
             queryTitle = titleField.text,
@@ -421,6 +425,7 @@ fun LyricsMenu(
     val isTranslationInProgress = isStandardTranslating || isAiTranslating
 
     if (showTranslateDialog) {
+        PauseLyricsBackgroundWhileVisible(lyricsRenderViewModel)
         val initialText = lyricsProvider()?.lyrics.orEmpty()
         val (textFieldValue, setTextFieldValue) =
             rememberSaveable(stateSaver = TextFieldValue.Saver) {
@@ -913,5 +918,17 @@ private fun LyricsControlsVisibilityItem(
                 )
             }
         }
+    }
+}
+
+// Suspends the per-frame lyrics clock and backdrop drift behind modal
+// lyrics dialogs for as long as this call site stays in composition, so
+// typing/scrolling in the dialog owns the frame budget. The sync-offset
+// dialog intentionally does not use this: it previews timing live.
+@Composable
+private fun PauseLyricsBackgroundWhileVisible(lyricsRenderViewModel: LyricsRenderViewModel) {
+    DisposableEffect(lyricsRenderViewModel) {
+        lyricsRenderViewModel.beginLyricsBackgroundPause()
+        onDispose { lyricsRenderViewModel.endLyricsBackgroundPause() }
     }
 }

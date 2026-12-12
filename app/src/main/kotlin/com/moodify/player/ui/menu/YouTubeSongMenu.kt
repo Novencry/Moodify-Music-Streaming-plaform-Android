@@ -312,6 +312,23 @@ fun YouTubeSongMenu(
                     onDismiss()
                 },
             ),
+            // Universal song.link/Odesli landing-page link: opens on
+            // the recipient's own streaming service. Link-out only —
+            // the Odesli public API is allowlist-only since 2026-07.
+            MenuAction(
+                label = stringResource(R.string.universal_share),
+                icon = R.drawable.share,
+                onClick = {
+                    val intent =
+                        Intent().apply {
+                            action = Intent.ACTION_SEND
+                            type = "text/plain"
+                            putExtra(Intent.EXTRA_TEXT, "https://song.link/${song.shareLink}")
+                        }
+                    context.startActivity(Intent.createChooser(intent, null))
+                    onDismiss()
+                },
+            ),
             MenuAction(
                 label = stringResource(if (isInSpeedDial) R.string.remove_from_speed_dial else R.string.pin_to_speed_dial),
                 icon = if (isInSpeedDial) R.drawable.bookmark_filled else R.drawable.bookmark,

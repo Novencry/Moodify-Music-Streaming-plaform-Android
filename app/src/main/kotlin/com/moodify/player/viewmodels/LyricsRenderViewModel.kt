@@ -14,8 +14,12 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import com.moodify.player.lyrics.PrepareLyricsUseCase
 import com.moodify.player.lyrics.PreparedLyrics
@@ -58,6 +62,25 @@ class LyricsRenderViewModel
         private var observationJob: Job? = null
         private var binding: Binding? = null
         private var translationVisibilityJob: Job? = null
+
+        // While a modal lyrics dialog (edit/translate/search) is open, the
+        // per-frame playback clock and backdrop animations behind it are
+        // suspended so typing and scrolling in the dialog get the whole
+        // frame budget. Playback itself is untouched: the clock resyncs
+        // from the player the moment the last dialog closes.
+        private val _backgroundPauseCount = MutableStateFlow(0)
+        val isBackgroundPaused: StateFlow<Boolean> =
+            _backgroundPauseCount
+                .map { count -> count > 0 }
+                .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+        fun beginLyricsBackgroundPause() {
+            _backgroundPauseCount.update { it + 1 }
+        }
+
+        fun endLyricsBackgroundPause() {
+            _backgroundPauseCount.update { (it - 1).coerceAtLeast(0) }
+        }
 
         fun onShowTranslationsChanged(show: Boolean) {
             val lyrics = (_state.value as? LyricsRenderScreenState.Success)?.lyrics ?: return

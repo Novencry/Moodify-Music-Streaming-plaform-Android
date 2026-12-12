@@ -497,6 +497,31 @@ fun SongMenu(
                     onDismiss()
                 },
             ),
+        ) +
+        // Universal song.link link (non-local songs only; a local
+        // file id has no web URL to fan out). Link-out only.
+        listOfNotNull(
+            if (!isLocalSong) {
+                MenuAction(
+                    label = stringResource(R.string.universal_share),
+                    icon = R.drawable.share,
+                    onClick = {
+                        onDismiss()
+                        val intent =
+                            Intent().apply {
+                                action = Intent.ACTION_SEND
+                                type = "text/plain"
+                                putExtra(
+                                    Intent.EXTRA_TEXT,
+                                    "https://song.link/https://music.youtube.com/watch?v=${song.id}",
+                                )
+                            }
+                        context.startActivity(Intent.createChooser(intent, null))
+                    },
+                )
+            } else {
+                null
+            },
         )
 
     MenuSheetLayout(

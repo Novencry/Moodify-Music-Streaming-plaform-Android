@@ -44,15 +44,21 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldColors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -338,15 +344,116 @@ fun TextFieldDialog(
     onDismiss: () -> Unit,
     extraContent: (@Composable () -> Unit)? = null,
 ) {
-    val legacyFieldState = remember { mutableStateOf(initialTextFieldValue) }
-    val currentLegacyValue = textFieldValue ?: legacyFieldState.value.text
-
+    // The field is hoisted as TextFieldValue (not a plain String) so the
+    // selection and IME composition produced by the keyboard survive every
+    // keystroke instead of being rebuilt from scratch per character.
+    // Reading the holder is confined to the field composable and to a
+    // derived validity state, so typing only recomposes the field itself.
+    val fieldState = remember { mutableStateOf(initialTextFieldValue) }
     val focusRequester = remember { FocusRequester() }
+
+    val latestOnDone = rememberUpdatedState(onDone)
+    val latestOnDoneMultiple = rememberUpdatedState(onDoneMultiple)
+    val latestOnDismiss = rememberUpdatedState(onDismiss)
+    val latestIsInputValid = rememberUpdatedState(isInputValid)
+    val latestOnTextFieldValueChange = rememberUpdatedState(onTextFieldValueChange)
+    val latestOnTextFieldsChange = rememberUpdatedState(onTextFieldsChange)
+    val latestDismissOnDone = rememberUpdatedState(dismissOnDone)
+    val latestEnabled = rememberUpdatedState(enabled)
+    val latestTextFields = rememberUpdatedState(textFields)
+
+    // Last text emitted to a controlled caller, so their echo of our own
+    // keystroke is not mistaken for an external edit when syncing back.
+    val lastEmittedText = remember { mutableStateOf<String?>(null) }
+
+    val legacyValidityState = remember {
+        derivedStateOf { latestIsInputValid.value(fieldState.value.text) }
+    }
+    val controlledValidityState = remember { mutableStateOf(true) }
+    val multiValidityState = remember { mutableStateOf(true) }
+
+    // Copy a controlled caller's value into the field only when it changed
+    // externally, and keep the controlled/multi validity holders in sync.
+    SideEffect {
+        val external = textFieldValue
+        if (external != null) {
+            controlledValidityState.value = latestIsInputValid.value(external)
+            if (external != lastEmittedText.value && external != fieldState.value.text) {
+                fieldState.value = TextFieldValue(external, TextRange(external.length))
+            }
+        }
+        textFields?.let { fields ->
+            multiValidityState.value = fields.all { latestIsInputValid.value(it.second.text) }
+        }
+    }
+
+    val validityState: State<Boolean> =
+        when {
+            textFields != null -> multiValidityState
+            textFieldValue != null -> controlledValidityState
+            else -> legacyValidityState
+        }
+
+    val textFieldColors = OutlinedTextFieldDefaults.colors()
+
+    val singleFieldKeyboardActions = remember(enabled, dismissOnDone) {
+        KeyboardActions(
+            onDone = {
+                if (latestEnabled.value && latestIsInputValid.value(fieldState.value.text)) {
+                    latestOnDone.value(fieldState.value.text)
+                    if (latestDismissOnDone.value) {
+                        latestOnDismiss.value()
+                    }
+                }
+            },
+        )
+    }
+    val multiFieldKeyboardActions = remember(enabled, dismissOnDone) {
+        KeyboardActions(
+            onDone = {
+                val fields = latestTextFields.value
+                val callback = latestOnDoneMultiple.value
+                if (
+                    fields != null &&
+                    callback != null &&
+                    latestEnabled.value &&
+                    fields.all { latestIsInputValid.value(it.second.text) }
+                ) {
+                    callback(fields.map { it.second.text })
+                    if (latestDismissOnDone.value) {
+                        latestOnDismiss.value()
+                    }
+                }
+            },
+        )
+    }
+    val emitSingleTextChange: (String) -> Unit = remember(latestOnTextFieldValueChange, lastEmittedText) {
+        { text: String ->
+            lastEmittedText.value = text
+            latestOnTextFieldValueChange.value?.invoke(text)
+        }
+    }
+    val emitMultiFieldChange: (Int, TextFieldValue) -> Unit = remember(latestOnTextFieldsChange) {
+        { index: Int, newValue: TextFieldValue ->
+            latestOnTextFieldsChange.value?.invoke(index, newValue)
+        }
+    }
 
     LaunchedEffect(Unit) {
         if (autoFocus) {
-            delay(300)
-            focusRequester.requestFocus()
+            // Focus on the first frame so the keyboard shows immediately;
+            // fall back to the delayed retry if not attached yet.
+            val focused =
+                try {
+                    withFrameNanos { focusRequester.requestFocus() }
+                    true
+                } catch (_: IllegalStateException) {
+                    false
+                }
+            if (!focused) {
+                delay(300)
+                runCatching { focusRequester.requestFocus() }
+            }
         }
     }
 
@@ -361,97 +468,145 @@ fun TextFieldDialog(
                 Text(text = stringResource(android.R.string.cancel))
             }
 
-            val isValid =
-                textFields?.all { isInputValid(it.second.text) }
-                    ?: isInputValid(currentLegacyValue)
-
-            TextButton(
-                enabled = enabled && isValid,
+            TextFieldDialogOkButton(
+                enabled = enabled,
+                validityState = validityState,
                 onClick = {
-                    if (textFields != null && onDoneMultiple != null) {
-                        onDoneMultiple(textFields.map { it.second.text })
+                    val fields = latestTextFields.value
+                    val multipleCallback = latestOnDoneMultiple.value
+                    if (fields != null && multipleCallback != null) {
+                        multipleCallback(fields.map { it.second.text })
                     } else {
-                        onDone(currentLegacyValue)
+                        latestOnDone.value(fieldState.value.text)
                     }
-                    if (dismissOnDone) {
-                        onDismiss()
+                    if (latestDismissOnDone.value) {
+                        latestOnDismiss.value()
                     }
                 },
-                shapes = ButtonDefaults.shapes(),
-            ) {
-                Text(text = stringResource(android.R.string.ok))
-            }
+            )
         },
     ) {
         Column {
             if (textFields != null) {
-                textFields.forEachIndexed { index, (label, value) ->
-                    TextField(
-                        value = value,
-                        onValueChange = { onTextFieldsChange?.invoke(index, it) },
-                        placeholder = { Text(label) },
-                        enabled = enabled,
-                        singleLine = singleLine,
-                        maxLines = maxLines,
-                        colors = OutlinedTextFieldDefaults.colors(),
-                        keyboardOptions = keyboardOptions,
-                        visualTransformation = visualTransformation,
-                        keyboardActions =
-                            KeyboardActions(
-                                onDone = {
-                                    val areFieldsValid = textFields.all { isInputValid(it.second.text) }
-                                    if (enabled && areFieldsValid && onDoneMultiple != null) {
-                                        onDoneMultiple(textFields.map { it.second.text })
-                                        if (dismissOnDone) {
-                                            onDismiss()
-                                        }
-                                    }
-                                },
-                            ),
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .padding(bottom = 12.dp)
-                                .then(if (index == 0) Modifier.focusRequester(focusRequester) else Modifier),
-                    )
-                }
+                TextFieldDialogMultiFields(
+                    textFields = textFields,
+                    enabled = enabled,
+                    singleLine = singleLine,
+                    maxLines = maxLines,
+                    keyboardOptions = keyboardOptions,
+                    visualTransformation = visualTransformation,
+                    colors = textFieldColors,
+                    keyboardActions = multiFieldKeyboardActions,
+                    focusRequester = focusRequester,
+                    onTextFieldsChange = emitMultiFieldChange,
+                )
             } else {
-                TextField(
-                    value = currentLegacyValue,
-                    onValueChange = { value ->
-                        if (onTextFieldValueChange != null) {
-                            onTextFieldValueChange(value)
-                        } else {
-                            legacyFieldState.value = TextFieldValue(value)
-                        }
-                    },
+                TextFieldDialogSingleField(
+                    fieldState = fieldState,
                     placeholder = placeholder,
                     enabled = enabled,
                     singleLine = singleLine,
                     maxLines = maxLines,
-                    colors = OutlinedTextFieldDefaults.colors(),
                     keyboardOptions = keyboardOptions,
                     visualTransformation = visualTransformation,
-                    keyboardActions =
-                        KeyboardActions(
-                            onDone = {
-                                if (enabled && isInputValid(currentLegacyValue)) {
-                                    onDone(currentLegacyValue)
-                                    if (dismissOnDone) {
-                                        onDismiss()
-                                    }
-                                }
-                            },
-                        ),
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .focusRequester(focusRequester),
+                    colors = textFieldColors,
+                    keyboardActions = singleFieldKeyboardActions,
+                    focusRequester = focusRequester,
+                    onTextChange = emitSingleTextChange,
                 )
             }
 
             extraContent?.invoke()
         }
+    }
+}
+
+@Composable
+private fun TextFieldDialogOkButton(
+    enabled: Boolean,
+    validityState: State<Boolean>,
+    onClick: () -> Unit,
+) {
+    val isValid by validityState
+    TextButton(
+        enabled = enabled && isValid,
+        onClick = onClick,
+        shapes = ButtonDefaults.shapes(),
+    ) {
+        Text(text = stringResource(android.R.string.ok))
+    }
+}
+
+@Composable
+private fun TextFieldDialogSingleField(
+    fieldState: MutableState<TextFieldValue>,
+    placeholder: (@Composable () -> Unit)?,
+    enabled: Boolean,
+    singleLine: Boolean,
+    maxLines: Int,
+    keyboardOptions: KeyboardOptions,
+    visualTransformation: VisualTransformation,
+    colors: TextFieldColors,
+    keyboardActions: KeyboardActions,
+    focusRequester: FocusRequester,
+    onTextChange: (String) -> Unit,
+) {
+    TextField(
+        value = fieldState.value,
+        onValueChange = { newValue ->
+            fieldState.value = newValue
+            onTextChange(newValue.text)
+        },
+        placeholder = placeholder,
+        enabled = enabled,
+        singleLine = singleLine,
+        maxLines = maxLines,
+        colors = colors,
+        keyboardOptions = keyboardOptions,
+        visualTransformation = visualTransformation,
+        keyboardActions = keyboardActions,
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .focusRequester(focusRequester)
+                // Bound the measured height so the surrounding scrollable
+                // dialog column does not re-measure the full text unbounded
+                // on every keystroke; the field scrolls internally instead.
+                .then(if (singleLine) Modifier else Modifier.heightIn(max = 320.dp)),
+    )
+}
+
+@Composable
+private fun TextFieldDialogMultiFields(
+    textFields: List<Pair<String, TextFieldValue>>,
+    enabled: Boolean,
+    singleLine: Boolean,
+    maxLines: Int,
+    keyboardOptions: KeyboardOptions,
+    visualTransformation: VisualTransformation,
+    colors: TextFieldColors,
+    keyboardActions: KeyboardActions,
+    focusRequester: FocusRequester,
+    onTextFieldsChange: (Int, TextFieldValue) -> Unit,
+) {
+    textFields.forEachIndexed { index, (label, value) ->
+        TextField(
+            value = value,
+            onValueChange = { onTextFieldsChange(index, it) },
+            placeholder = { Text(label) },
+            enabled = enabled,
+            singleLine = singleLine,
+            maxLines = maxLines,
+            colors = colors,
+            keyboardOptions = keyboardOptions,
+            visualTransformation = visualTransformation,
+            keyboardActions = keyboardActions,
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 12.dp)
+                    .then(if (index == 0) Modifier.focusRequester(focusRequester) else Modifier),
+        )
     }
 }
 

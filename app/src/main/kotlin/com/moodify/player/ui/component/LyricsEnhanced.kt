@@ -249,6 +249,7 @@ fun LyricsEnhanced(
     val latestLyricsSyncOffset = rememberUpdatedState(lyricsSyncOffset)
     val latestLeadMs = rememberUpdatedState(leadMs)
     val playbackPositionMs = lyricsRenderViewModel.playbackPositionMs.collectAsStateWithLifecycle()
+    val isBackgroundPaused by lyricsRenderViewModel.isBackgroundPaused.collectAsStateWithLifecycle()
     val plainLyricsListState = key(lyricsSessionKey) { rememberLazyListState() }
     val karaokeLyricsListState = key(lyricsSessionKey) { rememberLyricsLazyListState() }
 
@@ -277,8 +278,8 @@ fun LyricsEnhanced(
         onDispose { player.removeListener(listener) }
     }
 
-    LaunchedEffect(player, lifecycleOwner, lyricsRenderViewModel, isSynced) {
-        if (!isSynced) return@LaunchedEffect
+    LaunchedEffect(player, lifecycleOwner, lyricsRenderViewModel, isSynced, isBackgroundPaused) {
+        if (!isSynced || isBackgroundPaused) return@LaunchedEffect
         lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             lyricsRenderViewModel.onPlaybackPositionChanged(
                 latestSliderPositionProvider.value() ?: player.currentPosition,
@@ -633,7 +634,7 @@ fun LyricsEnhanced(
                                 cue = singerCue,
                                 hazeState = backdropHazeState,
                                 contentColor = textColor,
-                                isPlaying = isPlaying,
+                                isPlaying = isPlaying && !isBackgroundPaused,
                                 bubbleBottomProvider = { singerBubbleBottomPx },
                                 modifier =
                                     Modifier

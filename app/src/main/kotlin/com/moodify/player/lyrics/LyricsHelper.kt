@@ -44,6 +44,7 @@ import com.moodify.player.constants.EnablePaxsenixLyricsKey
 import com.moodify.player.constants.EnablePaxsenixMusixmatchLyricsKey
 import com.moodify.player.constants.EnablePaxsenixSpotifyLyricsKey
 import com.moodify.player.constants.EnableSimpMusicLyricsKey
+import com.moodify.player.constants.EnableLyricsOvhKey
 import com.moodify.player.constants.EnableUnisonLyricsKey
 import com.moodify.player.constants.EnableYouLyPlusLyricsKey
 import com.moodify.player.constants.LyricsProviderOrderKey
@@ -84,6 +85,7 @@ class LyricsHelper
                 PaxsenixAppleMusicLyricsProvider,
                 PaxsenixSpotifyLyricsProvider,
                 PaxsenixMusixmatchLyricsProvider,
+                LyricsOvhLyricsProvider,
                 YouTubeSubtitleLyricsProvider,
                 YouTubeLyricsProvider,
             )
@@ -103,6 +105,7 @@ class LyricsHelper
                 PaxsenixAppleMusicLyricsProvider to EnablePaxsenixAppleMusicLyricsKey,
                 PaxsenixSpotifyLyricsProvider to EnablePaxsenixSpotifyLyricsKey,
                 PaxsenixMusixmatchLyricsProvider to EnablePaxsenixMusixmatchLyricsKey,
+                LyricsOvhLyricsProvider to EnableLyricsOvhKey,
             )
 
         private val paxsenixProviders =
@@ -452,6 +455,7 @@ class LyricsHelper
                     PreferredLyricsProvider.PAXSENIX_SPOTIFY to PaxsenixSpotifyLyricsProvider,
                     PreferredLyricsProvider.PAXSENIX_MUSIXMATCH to PaxsenixMusixmatchLyricsProvider,
                     PreferredLyricsProvider.UNISON to UnisonLyricsProvider,
+                    PreferredLyricsProvider.LYRICS_OVH to LyricsOvhLyricsProvider,
                 )
             val userOrdered = orderedEnums.mapNotNull { providerMap[it] }
             val rest = baseProviders.filterNot { it in userOrdered }

@@ -227,6 +227,7 @@ fun LyricsScreen(
         }
     val currentLyrics by playerConnection.currentLyrics.collectAsStateWithLifecycle(initialValue = null)
     val lyricsRenderState by lyricsRenderViewModel.state.collectAsStateWithLifecycle()
+    val isLyricsBackgroundPaused by lyricsRenderViewModel.isBackgroundPaused.collectAsStateWithLifecycle()
     val lyricsSourceLabel =
         currentLyrics
             ?.takeIf { entity -> entity.lyrics != LyricsEntity.LYRICS_NOT_FOUND }
@@ -441,8 +442,15 @@ fun LyricsScreen(
         gradientColorsCache[thumbnailUrl] = gradientColors
     }
 
-    LaunchedEffect(player, playbackState, mediaMetadata.id) {
+    LaunchedEffect(player, playbackState, mediaMetadata.id, isLyricsBackgroundPaused) {
         if (playbackState != STATE_READY && playbackState != STATE_BUFFERING) return@LaunchedEffect
+        if (isLyricsBackgroundPaused) {
+            // A modal lyrics dialog is open: freeze the controls behind it
+            // instead of recomposing them on every poll tick.
+            positionState.longValue = player.currentPosition.coerceAtLeast(0L)
+            durationState.longValue = player.duration
+            return@LaunchedEffect
+        }
         while (isActive) {
             positionState.longValue = player.currentPosition.coerceAtLeast(0L)
             durationState.longValue = player.duration
@@ -487,7 +495,7 @@ fun LyricsScreen(
             style = lyricsBackground,
             mediaMetadata = mediaMetadata,
             gradientColors = gradientColors,
-            isPlaying = isPlaying,
+            isPlaying = isPlaying && !isLyricsBackgroundPaused,
             disableBlur = disableBlur,
             blurRadius = blurRadius,
             playerCustomImageUri = playerCustomImageUri,

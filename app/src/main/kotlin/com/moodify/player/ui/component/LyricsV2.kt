@@ -281,6 +281,7 @@ fun LyricsV2(
         }
     val latestSliderPositionProvider = rememberUpdatedState(sliderPositionProvider)
     val playbackPositionMs = lyricsRenderViewModel.playbackPositionMs.collectAsStateWithLifecycle()
+    val isBackgroundPaused by lyricsRenderViewModel.isBackgroundPaused.collectAsStateWithLifecycle()
     val playbackPositionProvider: () -> Long =
         remember(playbackPositionMs, lyricsSyncOffset) {
             { (playbackPositionMs.value + lyricsSyncOffset.toLong()).coerceAtLeast(0L) }
@@ -341,8 +342,8 @@ fun LyricsV2(
         onDispose { player.removeListener(listener) }
     }
 
-    LaunchedEffect(player, lifecycleOwner, lyricsRenderViewModel, isSynced) {
-        if (!isSynced) return@LaunchedEffect
+    LaunchedEffect(player, lifecycleOwner, lyricsRenderViewModel, isSynced, isBackgroundPaused) {
+        if (!isSynced || isBackgroundPaused) return@LaunchedEffect
         lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             lyricsRenderViewModel.onPlaybackPositionChanged(
                 latestSliderPositionProvider.value() ?: player.currentPosition,
@@ -944,7 +945,7 @@ fun LyricsV2(
                 cue = singerCue,
                 hazeState = backdropHazeState,
                 contentColor = textColor,
-                isPlaying = isPlaying,
+                isPlaying = isPlaying && !isBackgroundPaused,
                 bubbleBottomProvider = singerBubbleBottomProvider,
                 modifier =
                     Modifier

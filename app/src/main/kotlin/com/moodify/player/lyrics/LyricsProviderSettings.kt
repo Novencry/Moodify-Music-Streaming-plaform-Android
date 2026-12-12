@@ -29,6 +29,7 @@ import com.moodify.player.constants.EnablePaxsenixLyricsKey
 import com.moodify.player.constants.EnablePaxsenixMusixmatchLyricsKey
 import com.moodify.player.constants.EnablePaxsenixSpotifyLyricsKey
 import com.moodify.player.constants.EnableSimpMusicLyricsKey
+import com.moodify.player.constants.EnableLyricsOvhKey
 import com.moodify.player.constants.EnableUnisonLyricsKey
 import com.moodify.player.constants.EnableYouLyPlusLyricsKey
 import com.moodify.player.constants.LyricsProviderOrderKey
@@ -68,6 +69,7 @@ class LyricsProviderSettingsRepository @Inject constructor(
         PreferredLyricsProvider.PAXSENIX_APPLE_MUSIC to EnablePaxsenixAppleMusicLyricsKey,
         PreferredLyricsProvider.PAXSENIX_SPOTIFY to EnablePaxsenixSpotifyLyricsKey,
         PreferredLyricsProvider.PAXSENIX_MUSIXMATCH to EnablePaxsenixMusixmatchLyricsKey,
+        PreferredLyricsProvider.LYRICS_OVH to EnableLyricsOvhKey,
     )
 
     fun observe(): Flow<LyricsProviderPreferences> = dataStore.data.map { preferences ->
