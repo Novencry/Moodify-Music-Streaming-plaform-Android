@@ -19,7 +19,8 @@ out/
 # Gradle files
 .gradle/
 build/
-docs/
+docs/*
+!docs/architecture-diagram.md
 
 # Local configuration file (sdk path, etc)
 local.properties

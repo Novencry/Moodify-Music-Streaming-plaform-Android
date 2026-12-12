@@ -1,0 +1,164 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1680 1020" width="1680" height="1020" font-family="'Segoe UI', Arial, sans-serif" role="img" aria-label="Moodify Android architecture diagram">
+  <title>Moodify Android — how it works</title>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8b93a7"/></marker>
+    <marker id="arrR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#FA2D48"/></marker>
+    <marker id="arrT" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2dd4bf"/></marker>
+  </defs>
+
+  <rect x="0" y="0" width="1680" height="1020" rx="24" fill="#101218"/>
+
+  <!-- Title -->
+  <text x="44" y="52" font-size="31" font-weight="700" fill="#ffffff">Moodify Android — how it works</text>
+  <text x="44" y="79" font-size="15" fill="#9aa3b2">Local-first music player  ·  Kotlin + Jetpack Compose + Media3  ·  package <tspan font-family="Consolas, monospace" fill="#c7cedb">com.moodify.player</tspan></text>
+  <rect x="1362" y="26" width="278" height="38" rx="19" fill="#FA2D48"/>
+  <text x="1501" y="51" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">LOCAL-FIRST · NO ACCOUNT NEEDED</text>
+
+  <!-- ============ BAND 1 : SURFACES ============ -->
+  <rect x="24" y="96" width="1632" height="126" rx="16" fill="#161922" stroke="#2a2f3d"/>
+  <text x="44" y="122" font-size="13" font-weight="700" fill="#FA2D48" letter-spacing="2">1 — SURFACES (HOW YOU INTERACT)</text>
+
+  <g>
+    <rect x="44" y="136" width="382" height="68" rx="10" fill="#1e2230" stroke="#333a4f"/>
+    <text x="62" y="163" font-size="16" font-weight="700" fill="#ffffff">📱 Mobile UI — MainActivity.kt</text>
+    <text x="62" y="186" font-size="12.5" fill="#9aa3b2">Jetpack Compose · Material 3 · phone / tablet</text>
+  </g>
+  <g>
+    <rect x="442" y="136" width="382" height="68" rx="10" fill="#1e2230" stroke="#333a4f"/>
+    <text x="460" y="163" font-size="16" font-weight="700" fill="#ffffff">Home · Search · Library · Player · Lyrics</text>
+    <text x="460" y="186" font-size="12.5" fill="#9aa3b2">DJ Session · Prompt Playlist · Catalogs · Podcasts</text>
+  </g>
+  <g>
+    <rect x="840" y="136" width="382" height="68" rx="10" fill="#1e2230" stroke="#333a4f"/>
+    <text x="858" y="163" font-size="16" font-weight="700" fill="#ffffff">TV &amp; Automotive flavors</text>
+    <text x="858" y="186" font-size="12.5" fill="#9aa3b2">src/tv · src/automotive · Android Auto UI</text>
+  </g>
+  <g>
+    <rect x="1238" y="136" width="394" height="68" rx="10" fill="#1e2230" stroke="#333a4f"/>
+    <text x="1256" y="163" font-size="16" font-weight="700" fill="#ffffff">System surfaces</text>
+    <text x="1256" y="186" font-size="12.5" fill="#9aa3b2">Media notification · widgets · QS tile · AOD · Cast</text>
+  </g>
+
+  <line x1="430" y1="222" x2="430" y2="246" stroke="#8b93a7" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="1240" y1="222" x2="1240" y2="246" stroke="#8b93a7" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="444" y="238" font-size="12" fill="#8b93a7">taps / commands</text>
+
+  <!-- ============ BAND 2 : UI STATE ============ -->
+  <rect x="24" y="250" width="1632" height="104" rx="16" fill="#161922" stroke="#2a2f3d"/>
+  <text x="44" y="276" font-size="13" font-weight="700" fill="#FA2D48" letter-spacing="2">2 — UI STATE &amp; DOMAIN</text>
+
+  <g>
+    <rect x="44" y="290" width="782" height="52" rx="10" fill="#1e2230" stroke="#333a4f"/>
+    <text x="62" y="314" font-size="15.5" font-weight="700" fill="#ffffff">ViewModels + Compose screens <tspan font-size="12" font-weight="400" fill="#9aa3b2">(viewmodels/ · ui/ · home/ · search/ · library/)</tspan></text>
+    <text x="62" y="334" font-size="12.5" fill="#9aa3b2">Collect Flow state · navigation · artwork-derived dynamic color (#FA2D48 accent)</text>
+  </g>
+  <g>
+    <rect x="842" y="290" width="790" height="52" rx="10" fill="#1e2230" stroke="#333a4f"/>
+    <text x="860" y="314" font-size="15.5" font-weight="700" fill="#ffffff">Repositories &amp; domain <tspan font-size="12" font-weight="400" fill="#9aa3b2">(repository/ · domain/)</tspan></text>
+    <text x="860" y="334" font-size="12.5" fill="#9aa3b2">Merge local DB + network · generation-guarded search (stale results discarded)</text>
+  </g>
+
+  <line x1="430" y1="354" x2="430" y2="378" stroke="#FA2D48" stroke-width="2" marker-end="url(#arrR)"/>
+  <line x1="1240" y1="354" x2="1240" y2="378" stroke="#FA2D48" stroke-width="2" marker-end="url(#arrR)"/>
+  <text x="444" y="370" font-size="12" fill="#FA2D48">binds to MusicService (MusicBinder) · plays a queue</text>
+
+  <!-- ============ BAND 3 : PLAYBACK ENGINE ============ -->
+  <rect x="24" y="382" width="1632" height="164" rx="16" fill="#22141b" stroke="#FA2D48" stroke-width="2"/>
+  <text x="44" y="408" font-size="13" font-weight="700" fill="#FA2D48" letter-spacing="2">3 — PLAYBACK ENGINE (BACKGROUND FOREGROUND SERVICE — KEEPS PLAYING WHEN UI CLOSES)</text>
+
+  <g>
+    <rect x="44" y="422" width="358" height="106" rx="10" fill="#1e2230" stroke="#5a2a39"/>
+    <text x="62" y="450" font-size="16" font-weight="700" fill="#ffffff">Queues</text>
+    <text x="62" y="474" font-size="13" fill="#c7cedb">YouTubeQueue · LocalMixQueue</text>
+    <text x="62" y="496" font-size="13" fill="#c7cedb">YouTube / local album radio</text>
+    <text x="62" y="518" font-size="13" fill="#c7cedb">DJ Session · Prompt · mixes</text>
+  </g>
+  <g>
+    <rect x="418" y="422" width="574" height="106" rx="10" fill="#2b1620" stroke="#FA2D48"/>
+    <text x="436" y="450" font-size="17" font-weight="700" fill="#ffffff">🎵 MusicService — Media3 MediaLibrarySessionService</text>
+    <text x="436" y="474" font-size="13" fill="#f3c3cd">ExoPlayer · repeat / shuffle · sleep timer · crossfade · SponsorBlock skip</text>
+    <text x="436" y="496" font-size="13" fill="#f3c3cd">DSP: loudnorm (EBU R128) · EQ · tempo/pitch · spatial audio</text>
+    <text x="436" y="518" font-size="13" fill="#f3c3cd">Next-track stream preloader · stats / history / scrobble hooks</text>
+  </g>
+  <g>
+    <rect x="1008" y="422" width="624" height="106" rx="10" fill="#1e2230" stroke="#5a2a39"/>
+    <text x="1026" y="450" font-size="16" font-weight="700" fill="#ffffff">MediaLibrarySessionCallback</text>
+    <text x="1026" y="474" font-size="13" fill="#c7cedb">Android Auto · Bluetooth · media buttons · notification controls</text>
+    <text x="1026" y="496" font-size="13" fill="#c7cedb">Custom commands: like · download · start radio · shuffle</text>
+    <text x="1026" y="518" font-size="13" fill="#c7cedb">Publishes queue + metadata back to UI &amp; system</text>
+  </g>
+
+  <line x1="700" y1="546" x2="700" y2="574" stroke="#2dd4bf" stroke-width="2" marker-end="url(#arrT)"/>
+  <text x="714" y="565" font-size="12" fill="#2dd4bf">needs a playable stream URL for the current track →</text>
+
+  <!-- ============ BAND 4 : RESOLUTION ============ -->
+  <rect x="24" y="578" width="1632" height="188" rx="16" fill="#12201d" stroke="#215a50"/>
+  <text x="44" y="604" font-size="13" font-weight="700" fill="#2dd4bf" letter-spacing="2">4 — STREAM RESOLUTION CHAIN (FIRST HIT WINS · SAME RESOLVER FEEDS PLAYBACK + DOWNLOADS)</text>
+
+  <g>
+    <rect x="44" y="618" width="248" height="74" rx="10" fill="#1a2b27" stroke="#2dd4bf"/>
+    <text x="60" y="646" font-size="15.5" font-weight="700" fill="#ffffff">① Local / downloaded</text>
+    <text x="60" y="669" font-size="12.5" fill="#a7d8cf">Offline files · MediaStore scan</text>
+  </g>
+  <line x1="292" y1="655" x2="322" y2="655" stroke="#2dd4bf" stroke-width="2" marker-end="url(#arrT)"/>
+  <g>
+    <rect x="328" y="618" width="248" height="74" rx="10" fill="#1a2b27" stroke="#2dd4bf"/>
+    <text x="344" y="646" font-size="15.5" font-weight="700" fill="#ffffff">② Streaming cache</text>
+    <text x="344" y="669" font-size="12.5" fill="#a7d8cf">CacheTierPolicy · quality tiers</text>
+  </g>
+  <line x1="576" y1="655" x2="606" y2="655" stroke="#2dd4bf" stroke-width="2" marker-end="url(#arrT)"/>
+  <g>
+    <rect x="612" y="618" width="296" height="74" rx="10" fill="#1a2b27" stroke="#2dd4bf"/>
+    <text x="628" y="646" font-size="15.5" font-weight="700" fill="#ffffff">③ .arch JS modules (QuickJS)</text>
+    <text x="628" y="669" font-size="12.5" fill="#a7d8cf">searchTracks → match → getTrackStreamUrl</text>
+  </g>
+  <line x1="908" y1="655" x2="938" y2="655" stroke="#2dd4bf" stroke-width="2" marker-end="url(#arrT)"/>
+  <g>
+    <rect x="944" y="618" width="304" height="74" rx="10" fill="#1a2b27" stroke="#2dd4bf"/>
+    <text x="960" y="646" font-size="15.5" font-weight="700" fill="#ffffff">④ Catalogs → YT Music</text>
+    <text x="960" y="669" font-size="12.5" fill="#a7d8cf">Deezer · Jamendo · iTunes · MusicBrainz · Radio Browser</text>
+  </g>
+  <line x1="1248" y1="655" x2="1278" y2="655" stroke="#2dd4bf" stroke-width="2" marker-end="url(#arrT)"/>
+  <g>
+    <rect x="1284" y="618" width="348" height="74" rx="10" fill="#1a2b27" stroke="#2dd4bf"/>
+    <text x="1300" y="646" font-size="15.5" font-weight="700" fill="#ffffff">⑤ YouTube Music — InnerTube (:core)</text>
+    <text x="1300" y="669" font-size="12.5" fill="#a7d8cf">Playable URL · proxy/DNS-aware</text>
+  </g>
+
+  <rect x="44" y="706" width="1588" height="36" rx="8" fill="#16241f" stroke="#215a50"/>
+  <text x="838" y="729" font-size="12.5" fill="#a7d8cf" text-anchor="middle">Fetched only on demand:  lyrics (:lyrics:*) · canvas video · Shazam · Spotify import · RSS podcasts · SponsorBlock · AI (DJ/Prompt) · Discord · Together · Last.fm scrobbles · GitHub updater</text>
+
+  <line x1="430" y1="766" x2="430" y2="790" stroke="#f5b544" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="444" y="782" font-size="12" fill="#f5b544">cache read / write</text>
+  <text x="1632" y="782" font-size="12" fill="#8b93a7" text-anchor="end">module errors → onPlaybackError: retry ≤2 → fallback → fail dialog</text>
+
+  <!-- ============ BAND 5 : STORAGE ============ -->
+  <rect x="24" y="794" width="1632" height="114" rx="16" fill="#1d1a12" stroke="#5c4a1e"/>
+  <text x="44" y="820" font-size="13" font-weight="700" fill="#f5b544" letter-spacing="2">5 — ON-DEVICE STORAGE (LIBRARY, HISTORY &amp; SETTINGS LIVE HERE — NO SERVER REQUIRED)</text>
+
+  <g>
+    <rect x="44" y="834" width="492" height="58" rx="10" fill="#2a2415" stroke="#8a6d24"/>
+    <text x="60" y="859" font-size="15.5" font-weight="700" fill="#ffffff">Room — MusicDatabase (schema v41)</text>
+    <text x="60" y="880" font-size="12.5" fill="#e8cf9a">Songs · albums · artists · playlists · events/history · lyrics cache</text>
+  </g>
+  <g>
+    <rect x="552" y="834" width="352" height="58" rx="10" fill="#2a2415" stroke="#8a6d24"/>
+    <text x="568" y="859" font-size="15.5" font-weight="700" fill="#ffffff">DataStore / preferences</text>
+    <text x="568" y="880" font-size="12.5" fill="#e8cf9a">Theme · audio · AI endpoint · accounts</text>
+  </g>
+  <g>
+    <rect x="920" y="834" width="352" height="58" rx="10" fill="#2a2415" stroke="#8a6d24"/>
+    <text x="936" y="859" font-size="15.5" font-weight="700" fill="#ffffff">Files &amp; caches</text>
+    <text x="936" y="880" font-size="12.5" fill="#e8cf9a">Downloads · stream cache · artwork · canvas</text>
+  </g>
+  <g>
+    <rect x="1288" y="834" width="344" height="58" rx="10" fill="#2a2415" stroke="#8a6d24"/>
+    <text x="1304" y="859" font-size="15.5" font-weight="700" fill="#ffffff">Encrypted secrets + backup</text>
+    <text x="1304" y="880" font-size="12.5" fill="#e8cf9a">Android Keystore · SHA-256 verified restore</text>
+  </g>
+
+  <!-- ============ BAND 6 : BUILD ============ -->
+  <rect x="24" y="920" width="1632" height="62" rx="16" fill="#161922" stroke="#2a2f3d"/>
+  <text x="44" y="945" font-size="13" font-weight="700" fill="#8b93a7" letter-spacing="2">6 — GRADLE MODULES</text>
+  <text x="44" y="969" font-size="13.5" fill="#c7cedb"><tspan font-weight="700" fill="#ffffff">:app</tspan> (the shipped APK/AAB)  ·  :core (InnerTube)  ·  :lyrics:* ×10  ·  :lastfm  ·  :canvas  ·  :shazamkit  ·  :spotifycore  ·  :modules (.arch runtime)  ·  :morideobfuscator (build)     <tspan fill="#8b93a7">Flavors: gms / foss × mobile / tv / automotive · Gatekeeper disabled in this build</tspan></text>
+</svg>

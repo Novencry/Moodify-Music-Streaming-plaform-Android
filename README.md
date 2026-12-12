@@ -14,6 +14,24 @@ and Discord Rich Presence. Moodify Android adopts that codebase
 (GPL-3.0, see [NOTICE.md](NOTICE.md) and [LICENSE](LICENSE)) and
 rebrands/restyles it as the Moodify client.
 
+**Current release: v3.5.0** (hybrid release with the desktop app —
+see the [desktop app](https://github.com/Novencry/Moodify-Music-Streaming-plaform)
+for the shared feature set).
+
+## Screenshots
+
+|  |  |
+|---|---|
+| ![Home](screenshots/01-home.png) | ![Player](screenshots/02-player.png) |
+| *Home — DJ Session, Deezer, RSS Podcasts actions and mixes* | *Player — blurred-artwork background, surface play pill* |
+| ![Synced lyrics](screenshots/03-lyrics.png) | ![Search suggestions](screenshots/04-search-suggestions.png) |
+| *Synced karaoke lyrics* | *Search — suggestions while typing, top result* |
+| ![Library](screenshots/05-library.png) | ![Settings](screenshots/06-settings.png) |
+| *Library — liked, offline, cached, local files* | *Settings — Appearance, Playback, Lyrics, stats* |
+
+Captured from the `moodify_test` emulator (1080×2400). More views
+appear as features land; keep captures in `screenshots/`.
+
 ## Moodify styling & defaults
 
 Same visual language as the desktop app, applied as defaults
@@ -41,8 +59,10 @@ Same visual language as the desktop app, applied as defaults
 - Local files, downloads and a streaming cache for offline listening.
 - EBU R128 loudness normalization, tempo/pitch, crossfade,
   customizable EQ + spatial audio.
-- Synced lyrics (multiple providers incl. LRCLib/BetterLyrics),
-  lyrics translation/romanization, Shazam recognition.
+- Synced lyrics (multiple providers incl. LRCLib/BetterLyrics and
+  YouLyPlus word-timing), a plain-text lyrics.ovh last-resort
+  fallback when every synced provider misses, lyrics
+  translation/romanization, Shazam recognition.
 - Playlists, liked songs, subscriptions, history and listening
   statistics; Spotify playlist import; backup & restore (local file
   and cloud drive); Last.fm/ListenBrainz scrobbling.
@@ -72,6 +92,13 @@ Moodify additions on top of the base (Home screen actions):
   30-second previews) and MusicBrainz (keyless metadata), resolved
   through the same provider chain as Deezer. Searches are
   generation-guarded so stale results never overwrite fresh ones.
+- **Live radio** — Radio Browser stations (radio-browser.info,
+  keyless) join catalog search as playable streams, resolved
+  through the same provider chain (listen clicks register back so
+  station rankings stay honest).
+- **Search suggestions while typing** — remote YouTube Music
+  suggestions in the search screen (Explore/Suggestions), matching
+  the desktop app's dropdown: pick a suggestion and it searches.
 - **Verified backups** - new backups carry a SHA-256 `manifest.json`;
   restore verifies every entry before applying anything (older
   backups without a manifest still restore as before).
@@ -81,6 +108,9 @@ Moodify additions on top of the base (Home screen actions):
 - **RSS Podcasts** — subscribe by feed URL (Library → Podcasts →
   Open RSS podcasts), episode lists, per-episode downloads and
   resume positions, optional auto-download of the latest episode.
+- **Copy universal link** — track menus offer a song.link universal
+  URL that fans out to the recipient's own streaming service
+  (link-out only; non-local songs).
 
 Still desktop-only: the desktop's yt-dlp download-cache model
 (Android resolves streams directly and caches/downloads like the
@@ -88,6 +118,19 @@ base player; its quality tiers now share the desktop's cache-tier
 policy via `CacheTierPolicy`), Smart Playlists/Release Radar, and
 local tag editing. Prompt playlists and the Wrapped poster export
 (Recap share) exist on Android too.
+
+## How it works (diagram)
+
+![Moodify Android architecture diagram](moodify-android-architecture.svg)
+
+Surfaces → UI state → the Media3 playback engine → the
+first-hit-wins stream resolver (local file → streaming cache →
+`.arch` JS modules → catalogs → InnerTube) → on-device Room/DataStore
+storage. Editable Mermaid sources, the playback sequence diagram
+and the privacy boundary live in
+[docs/architecture-diagram.md](docs/architecture-diagram.md); a
+single-file printable version is
+[moodify-android-architecture.html](moodify-android-architecture.html).
 
 ## Building
 
